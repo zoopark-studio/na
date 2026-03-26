@@ -12,6 +12,7 @@ const navItems = [
     { name: "Class", href: "/class" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
+    { name: "Event", href: "/event" },
 ];
 
 export default function Header() {

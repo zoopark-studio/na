@@ -1,0 +1,207 @@
+.container {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 1.25rem;
+  background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+}
+
+.backgroundLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.blob1 {
+  position: absolute;
+  top: -4rem;
+  left: -4rem;
+  opacity: 0.08;
+}
+
+.blob2 {
+  position: absolute;
+  right: -5rem;
+  top: 33%;
+  opacity: 0.07;
+}
+
+.blob3 {
+  position: absolute;
+  bottom: -3rem;
+  left: 25%;
+  opacity: 0.06;
+}
+
+.elementsLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: auto;
+}
+
+.elementIconWrapper {
+  position: absolute;
+}
+
+.elementIcon {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 9999px;
+  padding: 0.75rem;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+  background: transparent;
+  border: none;
+}
+
+.elementIcon:hover {
+  opacity: 0.9;
+}
+
+.elementTooltip {
+  position: absolute;
+  bottom: -2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #1a1a1a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+.content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.titleMain {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1a1a1a;
+}
+
+.titleSub {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.75rem;
+  color: rgba(26, 26, 26, 0.4);
+}
+
+.tickerContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.tickerLabel {
+  font-size: 0.875rem;
+  color: #666;
+  white-space: nowrap;
+}
+
+.tickerWindow {
+  position: relative;
+  height: 2rem;
+  width: 12rem;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .tickerWindow {
+    width: 14rem;
+  }
+}
+
+.tickerText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.ctaButton {
+  display: inline-block;
+  border-radius: 1rem;
+  background: #722F37;
+  padding: 1rem 2rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: white;
+  box-shadow: 0 4px 14px rgba(114, 47, 55, 0.3);
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.ctaButton:hover {
+  box-shadow: 0 6px 20px rgba(114, 47, 55, 0.4);
+}
+
+.ctaButton:active {
+  transform: scale(0.95);
+}
+
+.count {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.countNumber {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #1a1a1a;
+}
+
+.footerLink {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+}
+
+.plantsLink {
+  font-size: 0.875rem;
+  color: rgba(26, 26, 26, 0.5);
+  transition: color 0.2s;
+  text-decoration: none;
+}
+
+.plantsLink:hover {
+  color: #1a1a1a;
+  text-decoration: underline;
+}

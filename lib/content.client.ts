@@ -10,9 +10,33 @@ import { createClient } from "@/lib/supabase/client";
 import {
   DEFAULT_CONTENT,
   mergeSection,
+  STORAGE_BUCKET,
+  CONTENT_IMAGE_FOLDER,
   type SiteContent,
   type SiteContentKey,
 } from "@/lib/content";
+
+/** 콘텐츠 이미지를 Supabase Storage에 업로드하고 public URL을 반환 */
+export async function uploadContentImage(file: File): Promise<string> {
+  const supabase = createClient();
+  const ext = file.name.split(".").pop();
+  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+  const filePath = `${CONTENT_IMAGE_FOLDER}/${fileName}`;
+
+  const { error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .upload(filePath, file, {
+      contentType: file.type,
+      cacheControl: "3600",
+      upsert: false,
+    });
+  if (error) throw new Error(error.message);
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+  return publicUrl;
+}
 
 /** 단일 섹션을 기본값과 병합해 반환 */
 export async function fetchSection<K extends SiteContentKey>(

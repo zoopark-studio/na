@@ -1,6 +1,7 @@
 import { AtSign, Mail, Phone } from "lucide-react";
 import FadeIn from "@/components/FadeIn";
 import { getSiteContent } from "@/lib/content.server";
+import { ContentSeeder, EditableText } from "@/components/edit/Editable";
 
 export const revalidate = 60;
 
@@ -14,15 +15,28 @@ export default async function ContactPage() {
 
     return (
         <div className="pt-32 pb-24 px-4 min-h-screen bg-background flex items-center justify-center">
+            <ContentSeeder section="contact" value={contact} />
+            <ContentSeeder section="global" value={global} />
             <div className="container mx-auto max-w-2xl text-center">
                 <FadeIn>
                     <p className="text-primary text-xs tracking-[0.4em] uppercase mb-6">
                         Get in touch
                     </p>
-                    <h1 className="font-serif text-4xl md:text-5xl text-white mb-6">
-                        {contact.heading}
-                    </h1>
-                    <p className="text-gray-400 mb-14 leading-relaxed">{contact.subtitle}</p>
+                    <EditableText
+                        as="h1"
+                        section="contact"
+                        path="heading"
+                        value={contact.heading}
+                        className="font-serif text-4xl md:text-5xl text-white mb-6 block"
+                    />
+                    <EditableText
+                        as="p"
+                        section="contact"
+                        path="subtitle"
+                        value={contact.subtitle}
+                        multiline
+                        className="text-gray-400 mb-14 leading-relaxed block"
+                    />
                 </FadeIn>
 
                 <FadeIn delay={200}>

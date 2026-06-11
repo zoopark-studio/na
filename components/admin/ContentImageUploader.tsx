@@ -4,8 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
-import { STORAGE_BUCKET, CONTENT_IMAGE_FOLDER } from "@/lib/content";
+import { uploadContentImage } from "@/lib/content.client";
 
 interface Props {
     value: string;
@@ -31,24 +30,7 @@ export default function ContentImageUploader({ value, onChange, label }: Props) 
 
         setIsUploading(true);
         try {
-            const supabase = createClient();
-            const ext = file.name.split(".").pop();
-            const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
-            const filePath = `${CONTENT_IMAGE_FOLDER}/${fileName}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from(STORAGE_BUCKET)
-                .upload(filePath, file, {
-                    contentType: file.type,
-                    cacheControl: "3600",
-                    upsert: false,
-                });
-            if (uploadError) throw new Error(uploadError.message);
-
-            const { data: { publicUrl } } = supabase.storage
-                .from(STORAGE_BUCKET)
-                .getPublicUrl(filePath);
-
+            const publicUrl = await uploadContentImage(file);
             onChange(publicUrl);
             toast.success("이미지가 업로드되었습니다.");
         } catch (err: any) {

@@ -30,6 +30,22 @@ export interface GlobalContent {
   footerDescription: string;
 }
 
+// ----------------------------------------------------------------------------
+// 자유 편집 블록 (워드프레스식 페이지 빌더)
+// 사용자가 본문 영역에 자유롭게 추가/삭제/순서변경할 수 있는 콘텐츠 단위.
+// ----------------------------------------------------------------------------
+export type BlockAlign = "left" | "center" | "right";
+
+export type Block =
+  | { id: string; type: "heading"; text: string; align: BlockAlign; accent: boolean }
+  | { id: string; type: "paragraph"; text: string; align: BlockAlign }
+  | { id: string; type: "image"; url: string; caption: string; rounded: boolean }
+  | { id: string; type: "button"; label: string; href: string; align: BlockAlign }
+  | { id: string; type: "divider" }
+  | { id: string; type: "spacer"; size: "sm" | "md" | "lg" };
+
+export type BlockType = Block["type"];
+
 export interface HomeContent {
   heroTitle: string;
   heroSubtitle: string;
@@ -38,6 +54,7 @@ export interface HomeContent {
   heroCtaHref: string;
   introHeading: string;
   introBody: string; // 줄바꿈(\n)으로 문단 구분
+  blocks: Block[]; // 본문 자유 편집 영역
 }
 
 export interface AboutContent {
@@ -118,6 +135,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     introHeading: "변화(變花)",
     introBody:
       "꽃은 단순히 아름다운 사물이 아닙니다.\n공간의 분위기를 바꾸고, 감정을 전달하는 매개체입니다.\n변화는 당신의 일상에 새로운 감각을 불어넣는 꽃을 디자인합니다.",
+    blocks: [],
   },
   about: {
     image: "/images/florist_portrait.jpg",
@@ -269,3 +287,40 @@ export const SECTION_META: {
 
 export const STORAGE_BUCKET = "byunhwa-images";
 export const CONTENT_IMAGE_FOLDER = "content";
+
+// ----------------------------------------------------------------------------
+// 블록 생성 헬퍼 (편집기에서 "+ 블록 추가" 시 사용)
+// ----------------------------------------------------------------------------
+export const BLOCK_TYPES: { type: BlockType; label: string; icon: string }[] = [
+  { type: "heading", label: "제목", icon: "H" },
+  { type: "paragraph", label: "문단", icon: "¶" },
+  { type: "image", label: "이미지", icon: "🖼️" },
+  { type: "button", label: "버튼", icon: "🔘" },
+  { type: "divider", label: "구분선", icon: "―" },
+  { type: "spacer", label: "여백", icon: "↕" },
+];
+
+function genId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `blk_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function createBlock(type: BlockType): Block {
+  const id = genId();
+  switch (type) {
+    case "heading":
+      return { id, type, text: "제목을 입력하세요", align: "center", accent: true };
+    case "paragraph":
+      return { id, type, text: "내용을 입력하세요.", align: "center" };
+    case "image":
+      return { id, type, url: "", caption: "", rounded: false };
+    case "button":
+      return { id, type, label: "버튼", href: "/", align: "center" };
+    case "divider":
+      return { id, type };
+    case "spacer":
+      return { id, type, size: "md" };
+  }
+}

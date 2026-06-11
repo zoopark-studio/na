@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getSiteContent } from "@/lib/content.server";
+import EditProvider from "@/components/edit/EditProvider";
 
 const playfair = Playfair_Display({
     subsets: ["latin"],
@@ -57,11 +58,13 @@ export default async function RootLayout({
     return (
         <html lang="ko">
             <body className={`${playfair.variable} ${inter.variable} font-sans antialiased bg-background text-foreground min-h-screen flex flex-col`}>
-                <Header navItems={header.navItems} />
-                <main className="flex-grow">
-                    {children}
-                </main>
-                <Footer global={global} />
+                <EditProvider>
+                    <Header navItems={header.navItems} />
+                    <main className="flex-grow">
+                        {children}
+                    </main>
+                    <Footer global={global} />
+                </EditProvider>
                 <Toaster position="top-center" richColors />
             </body>
         </html>

@@ -5,30 +5,8 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import styles from './page.module.css';
 import { ELEMENTS, ELEMENT_KEYS } from '@/types/element';
-
-const CHARACTER_TYPES = [
-  '완벽한 균형자',
-  '멈출 줄 모르는 새싹',
-  '뿌리 없는 고목',
-  '구부러진 대나무',
-  '마른 숲',
-  '꺼지지 않는 성냥',
-  '날아다니는 불꽃',
-  '녹여버린 쇠',
-  '타오르는 사막',
-  '움직이지 않는 바위',
-  '마른 대지',
-  '흙탕물',
-  '갈라진 땅',
-  '빛나는 돌멩이',
-  '차가운 보석',
-  '떠도는 칼날',
-  '녹슨 거울',
-  '고인 물',
-  '고요한 화산',
-  '떠난려가는 배',
-  '깊은 안개',
-] as const;
+import { DEFAULT_CONTENT, type EventContent } from '@/lib/content';
+import { fetchSection } from '@/lib/content.client';
 
 const ELEMENT_LAYOUT = [
   { top: '8%', left: '8%', amplitude: 7, duration: 5, delay: 0, size: 'text-5xl' },
@@ -38,8 +16,8 @@ const ELEMENT_LAYOUT = [
   { top: '74%', right: '10%', amplitude: 8, duration: 4, delay: 0.6, size: 'text-4xl' },
 ] as const;
 
-function getTargetCount(): number {
-  return 2847 + Math.floor((Date.now() - new Date('2025-01-01').getTime()) / 3600000);
+function getTargetCount(base: number): number {
+  return base + Math.floor((Date.now() - new Date('2025-01-01').getTime()) / 3600000);
 }
 
 function useCountUp(target: number, durationMs: number = 2000): number {
@@ -168,34 +146,45 @@ function ElementIcon({ elementKey, index }: { elementKey: typeof ELEMENT_KEYS[nu
   );
 }
 
-function CharacterTypeTicker() {
+function CharacterTypeTicker({
+  types,
+  prefix,
+  suffix,
+}: {
+  types: string[];
+  prefix: string;
+  suffix: string;
+}) {
   const [index, setIndex] = useState(0);
+  const list = types.length > 0 ? types : DEFAULT_CONTENT.event.characterTypes;
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % CHARACTER_TYPES.length);
+      setIndex((prev) => (prev + 1) % list.length);
     }, 2800);
     return () => clearInterval(timer);
-  }, []);
+  }, [list.length]);
+
+  const safeIndex = index % list.length;
 
   return (
     <div className={styles.tickerContainer}>
-      <p className={styles.tickerLabel}>너는 혹시</p>
+      <p className={styles.tickerLabel}>{prefix}</p>
       <div className={styles.tickerWindow}>
         <AnimatePresence mode="wait">
           <motion.p
-            key={index}
+            key={safeIndex}
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -24, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
             className={styles.tickerText}
           >
-            &lsquo;{CHARACTER_TYPES[index]}&rsquo;
+            &lsquo;{list[safeIndex]}&rsquo;
           </motion.p>
         </AnimatePresence>
       </div>
-      <p className={styles.tickerLabel}>타입?</p>
+      <p className={styles.tickerLabel}>{suffix}</p>
     </div>
   );
 }
@@ -232,7 +221,18 @@ function Blob({ size, variant, color }: { size: number; variant: number; color: 
 }
 
 export default function EventPage() {
-  const count = useCountUp(getTargetCount(), 2200);
+  const [event, setEvent] = useState<EventContent>(DEFAULT_CONTENT.event);
+  const count = useCountUp(getTargetCount(event.baseCount), 2200);
+
+  useEffect(() => {
+    let active = true;
+    fetchSection('event').then((data) => {
+      if (active) setEvent(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className={styles.container}>
@@ -261,8 +261,8 @@ export default function EventPage() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className={styles.title}
         >
-          <span className={styles.titleMain}>변화</span>
-          <span className={styles.titleSub}>變化</span>
+          <span className={styles.titleMain}>{event.titleMain}</span>
+          <span className={styles.titleSub}>{event.titleSub}</span>
         </motion.div>
 
         <motion.div
@@ -270,7 +270,11 @@ export default function EventPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
         >
-          <CharacterTypeTicker />
+          <CharacterTypeTicker
+            types={event.characterTypes}
+            prefix={event.tickerPrefix}
+            suffix={event.tickerSuffix}
+          />
         </motion.div>
 
         <motion.div
@@ -279,8 +283,8 @@ export default function EventPage() {
           transition={{ duration: 0.4, delay: 0.7 }}
         >
           <WobbleHover>
-            <Link href="/event/analyze" className={styles.ctaButton}>
-              내 오행 분석하기
+            <Link href={event.ctaHref} className={styles.ctaButton}>
+              {event.ctaLabel}
             </Link>
           </WobbleHover>
         </motion.div>
@@ -291,11 +295,11 @@ export default function EventPage() {
           transition={{ duration: 0.5, delay: 1 }}
           className={styles.count}
         >
-          지금까지{' '}
+          {event.countPrefix}{' '}
           <span className={styles.countNumber}>
             {new Intl.NumberFormat('ko-KR').format(count)}
           </span>
-          명이 분석했어요
+          {event.countSuffix}
         </motion.p>
       </div>
 
@@ -305,8 +309,8 @@ export default function EventPage() {
         transition={{ duration: 0.5, delay: 1.3 }}
         className={styles.footerLink}
       >
-        <Link href="/event/plants" className={styles.plantsLink}>
-          식물 구경하기
+        <Link href={event.plantsLinkHref} className={styles.plantsLink}>
+          {event.plantsLinkLabel}
         </Link>
       </motion.div>
     </div>

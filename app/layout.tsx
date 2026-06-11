@@ -3,6 +3,7 @@ import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { getSiteContent } from "@/lib/content.server";
 
 const playfair = Playfair_Display({
     subsets: ["latin"],
@@ -43,19 +44,24 @@ export const metadata: Metadata = {
 
 import { Toaster } from "sonner";
 
-export default function RootLayout({
+export default async function RootLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const [global, header] = await Promise.all([
+        getSiteContent("global"),
+        getSiteContent("header"),
+    ]);
+
     return (
         <html lang="ko">
             <body className={`${playfair.variable} ${inter.variable} font-sans antialiased bg-background text-foreground min-h-screen flex flex-col`}>
-                <Header />
+                <Header navItems={header.navItems} />
                 <main className="flex-grow">
                     {children}
                 </main>
-                <Footer />
+                <Footer global={global} />
                 <Toaster position="top-center" richColors />
             </body>
         </html>

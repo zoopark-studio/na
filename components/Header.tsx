@@ -5,17 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import { cn } from "@/lib/utils";
+import { DEFAULT_CONTENT, type NavItem } from "@/lib/content";
 
-const navItems = [
-    { name: "Home", href: "/" },
-    { name: "Portfolio", href: "/portfolio" },
-    { name: "Class", href: "/class" },
-    { name: "About", href: "/about" },
-    { name: "Contact", href: "/contact" },
-    { name: "Event", href: "/event" },
-];
-
-export default function Header() {
+export default function Header({ navItems }: { navItems?: NavItem[] }) {
+    const items = navItems && navItems.length > 0 ? navItems : DEFAULT_CONTENT.header.navItems;
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const pathname = usePathname();
@@ -51,7 +44,7 @@ export default function Header() {
 
                     {/* Desktop Navigation */}
                     <nav className="hidden md:flex items-center gap-8">
-                        {navItems.map((item) => (
+                        {items.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -60,7 +53,7 @@ export default function Header() {
                                     pathname === item.href ? "text-primary" : "text-muted-foreground"
                                 )}
                             >
-                                {item.name}
+                                {item.label}
                             </Link>
                         ))}
                     </nav>
@@ -102,7 +95,7 @@ export default function Header() {
                 </div>
 
                 <nav className="flex flex-col items-center gap-12">
-                    {navItems.map((item, index) => (
+                    {items.map((item, index) => (
                         <Link
                             key={item.href}
                             href={item.href}
@@ -114,7 +107,7 @@ export default function Header() {
                             style={{ transitionDelay: `${index * 100}ms` }}
                             onClick={() => setIsMobileMenuOpen(false)}
                         >
-                            {item.name}
+                            {item.label}
                         </Link>
                     ))}
                 </nav>

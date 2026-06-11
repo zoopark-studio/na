@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 const adminNavItems = [
     { name: "대시보드", href: "/admin/dashboard", icon: "📊" },
+    { name: "사이트 편집", href: "/admin/content", icon: "✏️" },
     { name: "포트폴리오", href: "/admin/portfolio", icon: "🖼️" },
     { name: "클래스 관리", href: "/admin/class", icon: "🎓" },
     { name: "설정", href: "/admin/settings", icon: "⚙️" },

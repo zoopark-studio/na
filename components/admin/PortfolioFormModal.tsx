@@ -5,6 +5,8 @@ import { X, Loader2, Plus, Upload } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { DEFAULT_CONTENT } from "@/lib/content";
+import { fetchSection } from "@/lib/content.client";
 
 interface PortfolioFormModalProps {
     isOpen: boolean;
@@ -30,7 +32,15 @@ export default function PortfolioFormModal({
     const [uploadedImagePaths, setUploadedImagePaths] = useState<string[]>([]);
     const [isUploading, setIsUploading] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
+    const [categories, setCategories] = useState<string[]>(DEFAULT_CONTENT.portfolio.categories);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // 카테고리 목록을 사이트 콘텐츠와 동기화
+    useEffect(() => {
+        fetchSection('portfolio').then((data) => {
+            if (data.categories?.length > 0) setCategories(data.categories);
+        });
+    }, []);
 
     useEffect(() => {
         if (initialData) {
@@ -456,12 +466,9 @@ export default function PortfolioFormModal({
                                 }
                                 className="w-full bg-black/50 border border-gray-700 rounded-md px-4 py-2 text-white focus:outline-none focus:border-primary transition-colors"
                             >
-                                <option value="Flower">Flower</option>
-                                <option value="Planterior">Planterior</option>
-                                <option value="Wedding">Wedding</option>
-                                <option value="Pop-Up">Pop-Up</option>
-                                <option value="Class">Class</option>
-                                <option value="Others">Others</option>
+                                {categories.map((cat) => (
+                                    <option key={cat} value={cat}>{cat}</option>
+                                ))}
                             </select>
                         </div>
 

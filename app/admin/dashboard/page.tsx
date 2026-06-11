@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Users, Image as ImageIcon, Calendar } from "lucide-react";
+import { Users, Image as ImageIcon, Calendar, Pencil } from "lucide-react";
 
 interface DashboardStats {
     totalPortfolios: number;
@@ -142,7 +142,14 @@ export default function AdminDashboard() {
             {/* Quick Actions */}
             <div className="bg-gray-900/50 border border-gray-800 p-6 rounded-lg">
                 <h2 className="text-lg font-serif text-white mb-4">빠른 실행</h2>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    <a
+                        href="/admin/content"
+                        className="p-4 bg-primary/10 border border-primary/20 rounded-lg text-center hover:bg-primary/20 transition-colors"
+                    >
+                        <Pencil size={24} className="mx-auto mb-2 text-primary" />
+                        <p className="text-sm text-white">사이트 편집</p>
+                    </a>
                     <a
                         href="/admin/portfolio"
                         className="p-4 bg-gray-800/50 rounded-lg text-center hover:bg-gray-800 transition-colors"

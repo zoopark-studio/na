@@ -3,12 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
+import { DEFAULT_CONTENT, type GlobalContent } from "@/lib/content";
 
-export default function Footer() {
+export default function Footer({ global }: { global?: GlobalContent }) {
     const pathname = usePathname();
+    const g = global ?? DEFAULT_CONTENT.global;
 
     // Hide Footer on Admin pages
     if (pathname.startsWith("/admin")) return null;
+
+    const phoneHref = `tel:${g.phone.replace(/[^0-9+]/g, "")}`;
+    const descriptionLines = g.footerDescription.split("\n").filter(Boolean);
 
     return (
         <footer className="bg-background border-t border-border py-12 mt-auto">
@@ -18,8 +23,11 @@ export default function Footer() {
                     <div className="space-y-4">
                         <Logo />
                         <p className="text-muted-foreground text-sm leading-relaxed">
-                            변화(變花)는 꽃을 통해 일상의 특별한 순간을 디자인합니다.<br />
-                            당신만의 감성을 담은 꽃을 만나보세요.
+                            {descriptionLines.map((line, i) => (
+                                <span key={i} className="block">
+                                    {line}
+                                </span>
+                            ))}
                         </p>
                     </div>
 
@@ -41,19 +49,21 @@ export default function Footer() {
                         <ul className="space-y-2 text-sm text-muted-foreground">
                             <li>
                                 <span className="block text-xs text-gray-500 mb-1">Instagram</span>
-                                <a href="https://instagram.com/bye.on.hwa" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                                    @bye.on.hwa
+                                <a href={g.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                                    {g.instagram}
                                 </a>
                             </li>
                             <li>
                                 <span className="block text-xs text-gray-500 mb-1">Email</span>
-                                <a href="mailto:hoss0225@naver.com" className="hover:text-primary transition-colors">
-                                    hoss0225@naver.com
+                                <a href={`mailto:${g.email}`} className="hover:text-primary transition-colors">
+                                    {g.email}
                                 </a>
                             </li>
                             <li>
                                 <span className="block text-xs text-gray-500 mb-1">Phone</span>
-                                010-4086-6231
+                                <a href={phoneHref} className="hover:text-primary transition-colors">
+                                    {g.phone}
+                                </a>
                             </li>
                         </ul>
                     </div>

@@ -1,34 +1,77 @@
-export default function ContactPage() {
+import { AtSign, Mail, Phone } from "lucide-react";
+import FadeIn from "@/components/FadeIn";
+import { getSiteContent } from "@/lib/content.server";
+
+export const revalidate = 60;
+
+export default async function ContactPage() {
+    const [contact, global] = await Promise.all([
+        getSiteContent("contact"),
+        getSiteContent("global"),
+    ]);
+
+    const phoneHref = `tel:${global.phone.replace(/[^0-9+]/g, "")}`;
+
     return (
-        <div className="pt-24 pb-20 px-4 min-h-screen bg-background flex items-center justify-center">
+        <div className="pt-32 pb-24 px-4 min-h-screen bg-background flex items-center justify-center">
             <div className="container mx-auto max-w-2xl text-center">
-                <h1 className="font-serif text-4xl md:text-5xl text-white mb-8">Contact Us</h1>
-                <p className="text-gray-400 mb-12">
-                    작품 의뢰 및 클래스 문의는 아래 연락처로 부탁드립니다.
-                </p>
+                <FadeIn>
+                    <p className="text-primary text-xs tracking-[0.4em] uppercase mb-6">
+                        Get in touch
+                    </p>
+                    <h1 className="font-serif text-4xl md:text-5xl text-white mb-6">
+                        {contact.heading}
+                    </h1>
+                    <p className="text-gray-400 mb-14 leading-relaxed">{contact.subtitle}</p>
+                </FadeIn>
 
-                <div className="space-y-8 bg-gray-900/50 p-12 border border-gray-800">
-                    <div>
-                        <h3 className="text-primary text-sm font-bold tracking-widest uppercase mb-2">Instagram</h3>
-                        <a href="https://instagram.com/bye.on.hwa" target="_blank" rel="noopener noreferrer" className="text-2xl text-white hover:text-primary transition-colors font-serif">
-                            @bye.on.hwa
+                <FadeIn delay={200}>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {/* Instagram */}
+                        <a
+                            href={global.instagramUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex flex-col items-center gap-3 bg-gray-900/40 border border-gray-800 p-8 hover:border-primary/50 hover:bg-gray-900/70 transition-all duration-300"
+                        >
+                            <AtSign className="w-6 h-6 text-primary" />
+                            <span className="text-[11px] tracking-widest uppercase text-gray-500">
+                                Instagram
+                            </span>
+                            <span className="text-white group-hover:text-primary transition-colors break-all">
+                                {global.instagram}
+                            </span>
+                        </a>
+
+                        {/* Email */}
+                        <a
+                            href={`mailto:${global.email}`}
+                            className="group flex flex-col items-center gap-3 bg-gray-900/40 border border-gray-800 p-8 hover:border-primary/50 hover:bg-gray-900/70 transition-all duration-300"
+                        >
+                            <Mail className="w-6 h-6 text-primary" />
+                            <span className="text-[11px] tracking-widest uppercase text-gray-500">
+                                Email
+                            </span>
+                            <span className="text-white group-hover:text-primary transition-colors break-all">
+                                {global.email}
+                            </span>
+                        </a>
+
+                        {/* Phone */}
+                        <a
+                            href={phoneHref}
+                            className="group flex flex-col items-center gap-3 bg-gray-900/40 border border-gray-800 p-8 hover:border-primary/50 hover:bg-gray-900/70 transition-all duration-300"
+                        >
+                            <Phone className="w-6 h-6 text-primary" />
+                            <span className="text-[11px] tracking-widest uppercase text-gray-500">
+                                Phone
+                            </span>
+                            <span className="text-white group-hover:text-primary transition-colors">
+                                {global.phone}
+                            </span>
                         </a>
                     </div>
-
-                    <div>
-                        <h3 className="text-primary text-sm font-bold tracking-widest uppercase mb-2">Email</h3>
-                        <a href="mailto:hoss0225@naver.com" className="text-xl text-white hover:text-primary transition-colors">
-                            hoss0225@naver.com
-                        </a>
-                    </div>
-
-                    <div>
-                        <h3 className="text-primary text-sm font-bold tracking-widest uppercase mb-2">Phone</h3>
-                        <p className="text-xl text-white">
-                            010-4086-6231
-                        </p>
-                    </div>
-                </div>
+                </FadeIn>
             </div>
         </div>
     );

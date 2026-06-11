@@ -6,6 +6,8 @@ import FadeIn from "@/components/FadeIn";
 import PortfolioModal from "@/components/PortfolioModal";
 import { createClient } from "@/lib/supabase/client";
 import type { Portfolio } from "@/types/database";
+import { DEFAULT_CONTENT, type PortfolioContent } from "@/lib/content";
+import { fetchSection } from "@/lib/content.client";
 
 // PortfolioModal에 전달할 형식
 interface PortfolioItem {
@@ -16,9 +18,6 @@ interface PortfolioItem {
     description?: string;
 }
 
-// 카테고리 목록
-const CATEGORIES = ['All', 'Flower', 'Planterior', 'Wedding', 'Pop-Up', 'Class', 'Others'];
-
 export default function PortfolioPage() {
     const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
     const [filteredPortfolios, setFilteredPortfolios] = useState<Portfolio[]>([]);
@@ -26,8 +25,22 @@ export default function PortfolioPage() {
     const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [content, setContent] = useState<PortfolioContent>(DEFAULT_CONTENT.portfolio);
 
     const supabase = createClient();
+
+    // 콘텐츠(제목/카테고리) 로드
+    useEffect(() => {
+        let active = true;
+        fetchSection('portfolio').then((data) => {
+            if (active) setContent(data);
+        });
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    const categories = ['All', ...content.categories];
 
     // 포트폴리오 데이터 로드
     useEffect(() => {
@@ -93,13 +106,13 @@ export default function PortfolioPage() {
         <div className="pt-24 pb-20 px-4 min-h-screen bg-background">
             <div className="container mx-auto">
                 <FadeIn>
-                    <h1 className="font-serif text-4xl md:text-5xl text-white mb-12 text-center">Portfolio</h1>
+                    <h1 className="font-serif text-4xl md:text-5xl text-white mb-12 text-center">{content.heading}</h1>
                 </FadeIn>
 
                 {/* Category Filter */}
                 <FadeIn delay={200}>
                     <div className="flex justify-start md:justify-center gap-6 mb-16 text-sm text-gray-400 overflow-x-auto pb-2 px-4 md:px-0 no-scrollbar">
-                        {CATEGORIES.map((category) => (
+                        {categories.map((category) => (
                             <button
                                 key={category}
                                 onClick={() => setSelectedCategory(category)}

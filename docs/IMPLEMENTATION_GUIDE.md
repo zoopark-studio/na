@@ -433,7 +433,7 @@ vercel --prod
 
 - [Supabase 설정 가이드](supabase/README.md)
 - [백엔드 아키텍처 계획서](BACKEND_PLAN.md)
-- [프로젝트 가이드](CLAUDE.md)
+- [프로젝트 가이드](../README.md)
 - [Supabase with Next.js 공식 문서](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs)
 
 ---
